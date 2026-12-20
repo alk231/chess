@@ -8,11 +8,7 @@ class HintService {
   final EngineService _engine;
 
   Future<({String from, String to, String sentence})?> hint(Chess game) async {
-    final result = await _engine.findBestMove(
-      game.fen,
-      skillLevel: 20,
-      moveTimeMs: 800,
-    );
+    final result = await _engine.searchHint(game.fen);
     final uci = result.bestMove;
     if (uci == null || uci.length < 4) return null;
 

@@ -3,6 +3,7 @@ import 'package:chess/chess.dart' as chess;
 
 import '../../data/opening_catalog.dart';
 import '../../models/game_settings.dart';
+import '../../core/theme/app_page_route.dart';
 import '../../widgets/chess_board.dart';
 
 class OpeningsScreen extends StatefulWidget {
@@ -101,7 +102,7 @@ class _OpeningsScreenState extends State<OpeningsScreen> {
                                   onPressed: () {
                                     Navigator.pop(context);
                                     Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
+                                      AppPageRoute<void>(
                                         builder: (_) => OpeningPracticeScreen(
                                           opening: opening,
                                         ),

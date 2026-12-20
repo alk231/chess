@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/game_settings.dart';
 import '../../providers/game_state_provider.dart';
 import '../../screens/game_screen.dart';
+import '../../core/theme/app_page_route.dart';
 
 class PlaySetupScreen extends ConsumerStatefulWidget {
   const PlaySetupScreen({super.key});
@@ -31,10 +32,13 @@ class _PlaySetupScreenState extends ConsumerState<PlaySetupScreen> {
             '30+0' => const Duration(minutes: 30),
             _ => const Duration(hours: 24),
           },
+          increment: _time == '15+10'
+              ? const Duration(seconds: 10)
+              : Duration.zero,
         );
     if (!mounted) return;
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const GameScreen()));
+        .push(AppPageRoute<void>(builder: (_) => const GameScreen()));
   }
 
   @override

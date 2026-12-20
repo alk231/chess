@@ -11,16 +11,21 @@ class AppTheme {
     fontFamily: 'Inter',
     brightness: Brightness.light,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: emerald,
+      seedColor: const Color(0xFF0866AA),
       brightness: Brightness.light,
       secondary: gold,
+      tertiary: const Color(0xFF5C9B78),
+      surface: const Color(0xFFFAF9FD),
     ),
-    scaffoldBackgroundColor: const Color(0xFFF6F7F5),
+    scaffoldBackgroundColor: const Color(0xFFF8F7FC),
     cardTheme: const CardThemeData(
-      elevation: 0,
+      color: Color(0xFFF4F3F8),
+      elevation: 1,
+      shadowColor: Color(0x160D1720),
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+        side: BorderSide(color: Color(0xFFD8D9E1)),
+        borderRadius: BorderRadius.all(Radius.circular(22)),
       ),
     ),
     appBarTheme: const AppBarTheme(
@@ -29,6 +34,7 @@ class AppTheme {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
     ),
+    pageTransitionsTheme: _pageTransitions,
   );
 
   static ThemeData get dark => ThemeData(
@@ -56,5 +62,44 @@ class AppTheme {
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
     ),
+    pageTransitionsTheme: _pageTransitions,
   );
+
+  static const _pageTransitions = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: _FadeSlideTransitionsBuilder(),
+      TargetPlatform.iOS: _FadeSlideTransitionsBuilder(),
+      TargetPlatform.macOS: _FadeSlideTransitionsBuilder(),
+      TargetPlatform.windows: _FadeSlideTransitionsBuilder(),
+      TargetPlatform.linux: _FadeSlideTransitionsBuilder(),
+    },
+  );
+}
+
+class _FadeSlideTransitionsBuilder extends PageTransitionsBuilder {
+  const _FadeSlideTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+    );
+    return FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.035, 0.02),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
 }

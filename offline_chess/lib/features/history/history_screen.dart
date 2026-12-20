@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:offline_chess/features/analyze/analyze_screen.dart';
 
 import '../../data/local_database.dart';
+import '../../core/theme/app_page_route.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -70,9 +71,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     ),
                     trailing: const Icon(Icons.analytics_outlined),
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const AnalyzeScreen(),
-                      ),
+                      AppPageRoute<void>(builder: (_) => const AnalyzeScreen()),
                     ),
                   ),
                 );

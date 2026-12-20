@@ -100,7 +100,7 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: 'Classic', label: Text('Classic')),
+                ButtonSegment(value: 'Classic', label: Text('Glyphs')),
                 ButtonSegment(value: 'Cburnett', label: Text('Cburnett')),
                 ButtonSegment(value: 'Merida', label: Text('Merida')),
               ],
@@ -127,6 +127,13 @@ class SettingsScreen extends ConsumerWidget {
             value: settings.autoQueen,
             onChanged: (value) =>
                 state.updateSettings(settings.copyWith(autoQueen: value)),
+          ),
+          SwitchListTile(
+            title: const Text('Evaluation bar'),
+            value: settings.showEvaluationBar,
+            onChanged: (value) => state.updateSettings(
+              settings.copyWith(showEvaluationBar: value),
+            ),
           ),
           const AboutListTile(
             applicationName: 'Offline Chess',

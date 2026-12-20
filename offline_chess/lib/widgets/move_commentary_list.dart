@@ -3,10 +3,16 @@ import 'package:flutter/material.dart';
 import '../models/commentary_entry.dart';
 
 class MoveCommentaryList extends StatefulWidget {
-  const MoveCommentaryList({required this.entries, this.onEntryTap, super.key});
+  const MoveCommentaryList({
+    required this.entries,
+    this.onEntryTap,
+    this.scrollController,
+    super.key,
+  });
 
   final List<CommentaryEntry> entries;
   final ValueChanged<CommentaryEntry>? onEntryTap;
+  final ScrollController? scrollController;
 
   @override
   State<MoveCommentaryList> createState() => _MoveCommentaryListState();
@@ -14,6 +20,8 @@ class MoveCommentaryList extends StatefulWidget {
 
 class _MoveCommentaryListState extends State<MoveCommentaryList> {
   final ScrollController _controller = ScrollController();
+  ScrollController get _activeController =>
+      widget.scrollController ?? _controller;
   bool _followLatest = true;
 
   @override
@@ -21,9 +29,9 @@ class _MoveCommentaryListState extends State<MoveCommentaryList> {
     super.didUpdateWidget(oldWidget);
     if (widget.entries.length != oldWidget.entries.length && _followLatest) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_controller.hasClients) {
-          _controller.animateTo(
-            _controller.position.maxScrollExtent,
+        if (_activeController.hasClients) {
+          _activeController.animateTo(
+            _activeController.position.maxScrollExtent,
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
           );
@@ -41,10 +49,12 @@ class _MoveCommentaryListState extends State<MoveCommentaryList> {
   @override
   Widget build(BuildContext context) {
     if (widget.entries.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'Move commentary will appear here',
-          style: TextStyle(color: Colors.black45),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
       );
     }
@@ -60,60 +70,126 @@ class _MoveCommentaryListState extends State<MoveCommentaryList> {
       child: Stack(
         children: [
           ListView.separated(
-            controller: _controller,
+            controller: _activeController,
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 48),
             itemCount: widget.entries.length,
             separatorBuilder: (_, _) => const SizedBox(height: 7),
             itemBuilder: (context, index) {
               final entry = widget.entries[index];
-              return Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: widget.onEntryTap == null
-                      ? null
-                      : () => widget.onEntryTap!(entry),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
+              return TweenAnimationBuilder<double>(
+                key: ValueKey(entry.ply),
+                tween: Tween(begin: 0, end: 1),
+                duration: Duration(milliseconds: 220 + (index % 5) * 35),
+                curve: Curves.easeOut,
+                child: Card(
+                  color: Theme.of(context).colorScheme.tertiaryContainer
+                      .withValues(alpha: 0.62),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.outlineVariant,
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 42,
-                          child: Text(
-                            entry.moveLabel,
-                            style: const TextStyle(
-                              color: Colors.black54,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        _ClassificationChip(label: entry.label),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(22),
+                    onTap: widget.onEntryTap == null
+                        ? null
+                        : () => widget.onEntryTap!(entry),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
                             children: [
-                              Text(
-                                entry.san,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
+                              CircleAvatar(
+                                radius: 15,
+                                backgroundColor: Theme.of(context)
+                                    .colorScheme
+                                    .surface
+                                    .withValues(alpha: 0.8),
+                                child: Icon(
+                                  entry.isBlackMove
+                                      ? Icons.smart_toy_outlined
+                                      : Icons.face_3,
+                                  size: 18,
+                                  color: Theme.of(context).colorScheme.primary,
                                 ),
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                entry.explanation,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${entry.isBlackMove ? 'Stockfish' : 'You'} · ${_moveTag(entry)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.25,
+                                  ),
+                                ),
+                              ),
+                              _ClassificationChip(
+                                label: entry.status == 'analysing'
+                                    ? 'Analysing'
+                                    : entry.label,
+                                analysing: entry.status == 'analysing',
                               ),
                             ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 10),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                entry.moveLabel,
+                                style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${entry.isBlackMove ? "Opponent's move" : 'Your move'}: ${entry.san}',
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(fontWeight: FontWeight.w800),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            entry.explanation,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  ),
+                ),
+                builder: (context, opacity, child) => Opacity(
+                  opacity: opacity,
+                  child: Transform.translate(
+                    offset: Offset(0, (1 - opacity) * 8),
+                    child: child,
                   ),
                 ),
               );
@@ -130,11 +206,13 @@ class _MoveCommentaryListState extends State<MoveCommentaryList> {
                   label: const Text('Jump to latest'),
                   onPressed: () {
                     setState(() => _followLatest = true);
-                    _controller.animateTo(
-                      _controller.position.maxScrollExtent,
-                      duration: const Duration(milliseconds: 220),
-                      curve: Curves.easeOutCubic,
-                    );
+                    if (_activeController.hasClients) {
+                      _activeController.animateTo(
+                        _activeController.position.maxScrollExtent,
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                      );
+                    }
                   },
                 ),
               ),
@@ -145,13 +223,30 @@ class _MoveCommentaryListState extends State<MoveCommentaryList> {
   }
 }
 
+String _moveTag(CommentaryEntry entry) {
+  if (entry.san.contains('O-O')) return 'CASTLING';
+  return switch (entry.label.toLowerCase()) {
+    'brilliant' => 'BRILLIANT MOVE',
+    'great' => 'GREAT MOVE',
+    'best' => 'SOLID MOVE',
+    'good' => 'GOOD MOVE',
+    'inaccuracy' => 'INACCURACY',
+    'mistake' => 'MISTAKE',
+    'blunder' => 'BLUNDER',
+    'book' => 'BOOK MOVE',
+    _ => 'MOVE',
+  };
+}
+
 class _ClassificationChip extends StatelessWidget {
-  const _ClassificationChip({required this.label});
+  const _ClassificationChip({required this.label, this.analysing = false});
 
   final String label;
+  final bool analysing;
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final colors = switch (label.toLowerCase()) {
       'brilliant' => const (Color(0xFF009688), Colors.white),
       'great' => const (Color(0xFF1976D2), Colors.white),
@@ -161,20 +256,24 @@ class _ClassificationChip extends StatelessWidget {
       'inaccuracy' => const (Color(0xFFE0A800), Colors.black),
       'mistake' => const (Color(0xFFEF6C00), Colors.white),
       'blunder' => const (Color(0xFFC62828), Colors.white),
-      _ => const (Color(0xFF607D8B), Colors.white),
+      _ => (scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-      decoration: BoxDecoration(
-        color: colors.$1,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: colors.$2,
-          fontSize: 9,
-          fontWeight: FontWeight.w800,
+    return AnimatedOpacity(
+      opacity: analysing ? 0.68 : 1,
+      duration: const Duration(milliseconds: 700),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+        decoration: BoxDecoration(
+          color: colors.$1,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: colors.$2,
+            fontSize: 9,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
     );

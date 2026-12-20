@@ -38,12 +38,13 @@ class GameSettings {
   const GameSettings({
     this.soundOn = true,
     this.showLegalMoves = true,
-    this.boardTheme = BoardTheme.forest,
+    this.boardTheme = BoardTheme.wood,
     this.hapticsOn = true,
     this.coordinatesOn = true,
     this.autoQueen = true,
+    this.showEvaluationBar = false,
     this.themeMode = 2,
-    this.pieceSet = 'Classic',
+    this.pieceSet = 'Cburnett',
     this.playerName = 'Player',
     this.avatar = 0,
   });
@@ -54,6 +55,7 @@ class GameSettings {
   final bool hapticsOn;
   final bool coordinatesOn;
   final bool autoQueen;
+  final bool showEvaluationBar;
   final int themeMode;
   final String pieceSet;
   final String playerName;
@@ -66,6 +68,7 @@ class GameSettings {
     bool? hapticsOn,
     bool? coordinatesOn,
     bool? autoQueen,
+    bool? showEvaluationBar,
     int? themeMode,
     String? pieceSet,
     String? playerName,
@@ -77,6 +80,7 @@ class GameSettings {
     hapticsOn: hapticsOn ?? this.hapticsOn,
     coordinatesOn: coordinatesOn ?? this.coordinatesOn,
     autoQueen: autoQueen ?? this.autoQueen,
+    showEvaluationBar: showEvaluationBar ?? this.showEvaluationBar,
     themeMode: themeMode ?? this.themeMode,
     pieceSet: pieceSet ?? this.pieceSet,
     playerName: playerName ?? this.playerName,

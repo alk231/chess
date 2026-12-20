@@ -1,0 +1,46 @@
+name: offline_chess
+description: A free offline chess game for Android and iOS.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  chess: ^0.8.1
+  flutter_riverpod: ^2.6.1
+  shared_preferences: ^2.5.3
+  stockfish: ^1.8.1
+  sqflite: ^2.4.2
+  fl_chart: ^1.1.1
+  flutter_svg: ^2.2.3
+  share_plus: ^12.0.1
+  file_picker: ^10.3.3
+  audioplayers: ^6.5.1
+  intl: ^0.20.2
+  path_provider: ^2.1.5
+  path: ^1.9.1
+  confetti: ^0.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fonts/
+    - assets/sounds/
+    - assets/pieces/
+    - assets/puzzles/
+    - assets/openings/
+    - assets/data/
+    - assets/pieces/cburnett/
+    - assets/pieces/merida/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
